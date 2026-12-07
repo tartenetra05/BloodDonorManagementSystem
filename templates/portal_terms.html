@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Portal terms and privacy{% endblock %}
+{% block content %}
+<header class="page-head">
+  <span class="hero-kicker portal-kicker">Account information</span>
+  <h1>Portal terms & privacy</h1>
+  <p class="sub">Sample notice · version {{ terms_version }}</p>
+</header>
+<section class="card legal-copy">
+  <div class="notice notice-warm">
+    <strong>Before production use</strong>
+    <p>This sample notice is not legal advice. The blood-bank operator must adapt it to local privacy, health-data, retention, and consent requirements and obtain appropriate review before collecting real personal or health information.</p>
+  </div>
+  <h2>What this portal does</h2>
+  <p>The donor portal provides account access to the profile information submitted during registration and donation history recorded by staff. The patient portal lets you send a blood request to staff and view the status of your own requests. It does not confirm eligibility, guarantee blood availability, or replace a clinician's advice.</p>
+  <h2>Information you provide</h2>
+  <p>Registration collects your name, date of birth, gender, blood group, phone number, city, and account credentials. Email, prior donation date, hospital, and a short note are optional where shown. Do not enter passwords, payment information, or detailed medical history into notes.</p>
+  <h2>How information is used</h2>
+  <p>Information is used for account access, preliminary donor checks, blood-bank coordination, and responding to requests. Authorized blood-bank staff can access operational records. Do not use this sample deployment with real patient information until the operator has configured appropriate security, access controls, retention, and legal notices.</p>
+  <h2>Your responsibilities</h2>
+  <p>Provide accurate information, keep your password private, and tell staff if your details change. Donor eligibility is confirmed in person by trained staff. Patient requests should be coordinated with your treating clinician and the relevant hospital.</p>
+  <h2>Emergency and medical care</h2>
+  <p>This website is not monitored for emergencies and is not an emergency service. For urgent care, contact your treating clinician, hospital, or local emergency service directly. The donation guide is general educational information, not individual medical advice.</p>
+  <h2>Consent record</h2>
+  <p>When you create an account, the application records the date and time you accepted this notice and its version ({{ terms_version }}). The operator should update this notice and request renewed consent when required by applicable rules.</p>
+</section>
+{% endblock %}

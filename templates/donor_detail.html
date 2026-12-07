@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import bg, csrf_field with context %}
+{% block title %}{{ d.name }}{% endblock %}
+{% block content %}
+<header class="page-head row-between">
+  <div><h1>{{ d.name }} {{ bg(d.blood_group) }}</h1><p class="sub">{{ age_of(d.dob) }} years · {{ d.gender }} · {{ d.city }}</p></div>
+  <div class="actions"><a class="btn ghost" href="{{ url_for('donor_edit', did=d.id) }}">Edit</a>
+    {% if user.role == 'admin' %}
+    <form method="post" action="{{ url_for('donor_delete', did=d.id) }}" onsubmit="return confirm('Delete this donor and their donation history?')">{{ csrf_field() }}<button class="btn danger">Delete</button></form>
+    {% endif %}</div>
+</header>
+<div class="cols">
+  <section class="card">
+    <h2>Donation status</h2>
+    <p><span class="tag {{ 'ok' if elig[0] else 'wait' }}">{{ elig[1] }}</span></p>
+    {% if elig[0] %}
+    <form method="post" action="{{ url_for('donor_donate', did=d.id) }}" class="inline-form">
+      {{ csrf_field() }}
+      <div class="field"><label for="donated_on">Donation date</label><input id="donated_on" type="date" name="donated_on" value="{{ today }}" max="{{ today }}" required></div>
+      <button class="btn">Record donation</button>
+    </form>
+    <p class="hint">Records 1 unit and adds it to {{ d.blood_group }} stock.</p>
+    {% endif %}
+    <h2>Contact</h2>
+    <dl><dt>Phone</dt><dd><a href="tel:{{ d.phone }}">{{ d.phone }}</a></dd>
+        <dt>Email</dt><dd>{% if d.email %}<a href="mailto:{{ d.email }}">{{ d.email }}</a>{% else %}None{% endif %}</dd>
+        {% if d.notes %}<dt>Notes</dt><dd>{{ d.notes }}</dd>{% endif %}</dl>
+  </section>
+  <section class="card">
+    <h2>Donation history</h2>
+    {% if history %}<ul class="list">{% for n in history %}<li><span class="main">{{ n.donated_on }}</span><span class="n">{{ n.units }} unit</span></li>{% endfor %}</ul>
+    {% else %}<p class="empty">No donations recorded yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

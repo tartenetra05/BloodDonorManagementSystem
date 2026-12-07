@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}Donation rules and care{% endblock %}
+{% block content %}
+<header class="learning-hero">
+  <div class="learning-copy">
+    <span class="hero-kicker">Donor education · 5 minute guide</span>
+    <h1>Small act.<br>Big impact.</h1>
+    <p>A calm, simple walkthrough for before, during, and after a donation. Explore the guide, then try a quick knowledge check.</p>
+    <a class="btn" href="#donation-steps">Explore the steps <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="journey-visual" role="img" aria-label="Three steps: prepare, donate with a professional, and recover">
+    <div class="journey-orbit orbit-one"></div>
+    <div class="journey-orbit orbit-two"></div>
+    <div class="journey-drop" aria-hidden="true"><span>♥</span></div>
+    <div class="journey-caption"><strong>Your donation journey</strong><span>Prepare · Donate · Recover</span></div>
+    <span class="spark spark-one" aria-hidden="true">✦</span>
+    <span class="spark spark-two" aria-hidden="true">✦</span>
+  </div>
+</header>
+
+<section class="eligibility-board" aria-labelledby="eligibility-title">
+  <div class="section-heading">
+    <div><h2 id="eligibility-title">A quick eligibility snapshot</h2><p>These are the app's initial study checks, not medical clearance.</p></div>
+    <span class="guide-pill">Always screened in person</span>
+  </div>
+  <div class="eligibility-grid">
+    <article class="eligibility-tile"><span class="eligibility-icon">18+</span><div><strong>Age range</strong><span>18–65 years in this app</span></div></article>
+    <article class="eligibility-tile"><span class="eligibility-icon">90</span><div><strong>Donation interval</strong><span>Days for men; 120 days for women and other categories</span></div></article>
+    <article class="eligibility-tile"><span class="eligibility-icon">✓</span><div><strong>Professional screening</strong><span>Donation staff make the final decision</span></div></article>
+  </div>
+  <p class="eligibility-footnote">Local blood-service rules may differ or change. Tell the screening team about recent donations, illness, medicines, travel, or anything you are unsure about. Never stop prescribed medicine to donate unless your clinician advises you to.</p>
+</section>
+
+<section id="donation-steps" class="steps-section" aria-labelledby="steps-title">
+  <div class="section-heading">
+    <div><h2 id="steps-title">Your donation, step by step</h2><p>Open each step for practical tips.</p></div>
+    <span class="guide-pill">3 simple stages</span>
+  </div>
+  <div class="process-line" aria-hidden="true"></div>
+  <div class="process-grid">
+    <details class="stage-card" open>
+      <summary>
+        <span class="stage-number">01</span>
+        <span class="stage-heading"><strong>Get ready</strong><small>Before your visit</small></span>
+        <span class="stage-toggle" aria-hidden="true">+</span>
+      </summary>
+      <div class="stage-content">
+        <p>Set yourself up for a comfortable visit.</p>
+        <ul>
+          <li>Get a good night's rest and eat your usual meals; do not donate while fasting.</li>
+          <li>Drink water beforehand and bring identification if your donation center requests it.</li>
+          <li>Think about recent donations and health changes so you can tell the screening team.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="stage-card">
+      <summary>
+        <span class="stage-number">02</span>
+        <span class="stage-heading"><strong>Talk & donate</strong><small>At the donation center</small></span>
+        <span class="stage-toggle" aria-hidden="true">+</span>
+      </summary>
+      <div class="stage-content">
+        <p>The team is there to help you make an informed, safe decision.</p>
+        <ul>
+          <li>Answer screening questions honestly and ask to speak privately if you prefer.</li>
+          <li>Tell staff about medicines, recent illness, travel, or anything you are unsure about.</li>
+          <li>Follow the team's instructions throughout the donation. They will tell you when it is safe to leave.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="stage-card">
+      <summary>
+        <span class="stage-number">03</span>
+        <span class="stage-heading"><strong>Take it easy</strong><small>After your donation</small></span>
+        <span class="stage-toggle" aria-hidden="true">+</span>
+      </summary>
+      <div class="stage-content">
+        <p>Give yourself time to rest and follow the donation team's after-care instructions.</p>
+        <ul>
+          <li>Rest at the site; keep the dressing on for the period recommended by staff.</li>
+          <li>Drink fluids and eat as usual. Avoid strenuous exercise and heavy lifting for the rest of the day.</li>
+          <li>If light-headed, sit or lie down until it passes. Contact the donation service for persistent symptoms or bleeding; seek urgent care for severe symptoms.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="quiz-card" aria-labelledby="quiz-title">
+  <div class="quiz-heading">
+    <span class="quiz-stamp" aria-hidden="true">?</span>
+    <div><span class="hero-kicker portal-kicker">Quick knowledge check</span><h2 id="quiz-title">Ready for your first donation?</h2><p>Four quick questions to help the key points stick.</p></div>
+  </div>
+  <form id="donor-quiz">
+    <fieldset class="quiz-question" data-answer="no">
+      <legend>1. Does passing the app's age and interval checks guarantee you can donate?</legend>
+      <label><input type="radio" name="q1" value="yes"> Yes, the app gives final clearance</label>
+      <label><input type="radio" name="q1" value="no"> No, trained staff must screen you in person</label>
+      <p class="quiz-feedback" aria-live="polite"></p>
+    </fieldset>
+    <fieldset class="quiz-question" data-answer="meal">
+      <legend>2. Which is a sensible way to prepare?</legend>
+      <label><input type="radio" name="q2" value="fast"> Skip food and avoid drinking water</label>
+      <label><input type="radio" name="q2" value="meal"> Rest, eat your usual meals, and drink water</label>
+      <p class="quiz-feedback" aria-live="polite"></p>
+    </fieldset>
+    <fieldset class="quiz-question" data-answer="tell">
+      <legend>3. What should you do if you feel light-headed after donating?</legend>
+      <label><input type="radio" name="q3" value="ignore"> Ignore it and leave immediately</label>
+      <label><input type="radio" name="q3" value="tell"> Sit or lie down and let staff know</label>
+      <p class="quiz-feedback" aria-live="polite"></p>
+    </fieldset>
+    <fieldset class="quiz-question" data-answer="local">
+      <legend>4. Which guidance takes priority over this page?</legend>
+      <label><input type="radio" name="q4" value="local"> Your local blood service's instructions and clinical screening</label>
+      <label><input type="radio" name="q4" value="app"> The app's preliminary rules in every situation</label>
+      <p class="quiz-feedback" aria-live="polite"></p>
+    </fieldset>
+    <div class="quiz-actions">
+      <button class="btn" type="submit">Check my answers</button>
+      <button class="btn ghost" type="reset">Try again</button>
+    </div>
+    <div class="quiz-result-wrap">
+      <div class="quiz-progress" role="presentation"><span id="quiz-progress-fill"></span></div>
+      <p id="quiz-result" role="status" aria-live="polite">Choose an answer for each question, then check your score.</p>
+    </div>
+  </form>
+</section>
+
+<aside class="guide-disclaimer">
+  <div><strong>Personal questions are welcome.</strong><p>This guide is general education, not individual medical advice. Ask your blood donation service or healthcare professional whether donating is right for you.</p></div>
+  {% if user and user.role == 'donor' %}<a class="btn ghost" href="{{ url_for('portal_dashboard', role='donor') }}">Back to my donor portal</a>{% else %}<a class="btn ghost" href="{{ url_for('portal_login', role='donor') }}">Donor portal</a>{% endif %}
+</aside>
+
+<script>
+  (() => {
+    const quiz = document.getElementById('donor-quiz');
+    const result = document.getElementById('quiz-result');
+    const progress = document.getElementById('quiz-progress-fill');
+    if (!quiz || !result || !progress) return;
+
+    quiz.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const questions = [...quiz.querySelectorAll('.quiz-question')];
+      let score = 0;
+      let unanswered = 0;
+      questions.forEach((question) => {
+        const selected = question.querySelector('input:checked');
+        const feedback = question.querySelector('.quiz-feedback');
+        question.classList.remove('is-correct', 'is-incorrect');
+        if (!selected) {
+          unanswered += 1;
+          question.classList.add('is-incorrect');
+          feedback.textContent = 'Choose an answer to see the explanation.';
+          return;
+        }
+        const correct = selected.value === question.dataset.answer;
+        if (correct) score += 1;
+        question.classList.add(correct ? 'is-correct' : 'is-incorrect');
+        feedback.textContent = correct
+          ? 'That’s right. Follow your local blood service’s advice.'
+          : 'Not quite. Review this guide and follow your blood service’s advice.';
+      });
+      progress.style.width = `${Math.round(score / questions.length * 100)}%`;
+      result.textContent = unanswered
+        ? `You got ${score} of ${questions.length}. Answer the remaining ${unanswered} to finish.`
+        : score === questions.length
+          ? `Great work — ${score} of ${questions.length}. Keep following your donation team’s instructions.`
+          : `You got ${score} of ${questions.length}. Review the highlighted points and try again.`;
+    });
+
+    quiz.addEventListener('reset', () => {
+      window.setTimeout(() => {
+        quiz.querySelectorAll('.quiz-question').forEach((question) => {
+          question.classList.remove('is-correct', 'is-incorrect');
+          question.querySelector('.quiz-feedback').textContent = '';
+        });
+        progress.style.width = '0%';
+        result.textContent = 'Choose an answer for each question, then check your score.';
+      }, 0);
+    });
+  })();
+</script>
+{% endblock %}

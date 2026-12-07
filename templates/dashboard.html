@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import bg with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-hero">
+  <div class="hero-copy">
+    <span class="hero-kicker">Care in motion · {{ today }}</span>
+    <h1>Blood in stock. Every donation makes a difference.</h1>
+    <p>Your blood bank at a glance. Keep supplies moving and help every patient get the care they need.</p>
+    <div class="hero-actions">
+      <a class="btn" href="{{ url_for('donor_new') }}">＋ Register a donor</a>
+      <a class="btn ghost" href="{{ url_for('patient_new') }}">Add a patient</a>
+    </div>
+  </div>
+  <div class="hero-side" aria-label="Live status">
+    <span>Local time</span>
+    <strong id="live-clock" aria-live="off">--:--:--</strong>
+    <div class="live-status"><span class="live-dot" aria-hidden="true"></span><span id="stock-live-status" role="status">Connecting to live inventory…</span></div>
+  </div>
+</section>
+
+<div class="section-heading">
+  <div><h2>Inventory at a glance</h2><p>Live stock by blood group · click a group to manage inventory</p></div>
+  <a href="{{ url_for('inventory') }}">View inventory →</a>
+</div>
+<section class="stock-grid" aria-label="Stock by blood group">
+  {% for g in BLOOD_GROUPS %}
+    {% set u = stock.get(g, 0) %}
+    <a class="bag {{ 'low' if u < 5 }}" data-stock-group="{{ g }}" href="{{ url_for('inventory') }}">
+      <span class="gauge" aria-hidden="true"><span class="fill" style="height: {{ [u * 5, 100] | min }}%"></span></span>
+      <span class="bag-copy">
+        <span class="grp">{{ g }}</span>
+        <span class="units" data-units>{{ u }} unit{{ '' if u == 1 else 's' }}</span>
+        <span class="stock-note" data-stock-note>{{ 'Needs attention' if u < 5 else 'Available' }}</span>
+      </span>
+    </a>
+  {% endfor %}
+</section>
+
+<section class="stats" aria-label="Blood bank summary">
+  <div class="stat-units"><strong id="total-units">{{ counts.total_units }}</strong><span>units in inventory</span></div>
+  <div class="stat-donors"><strong>{{ counts.donors }}</strong><span>registered donors</span></div>
+  <div class="stat-ready"><strong>{{ counts.ready }}</strong><span>ready to donate today</span></div>
+  <div class="stat-requests"><strong>{{ counts.pending }}</strong><span>open patient requests</span></div>
+</section>
+
+<div class="dashboard-columns">
+  <section class="panel">
+    <div class="panel-head"><h2>Requests needing attention</h2><a href="{{ url_for('requests_list') }}">All requests →</a></div>
+    {% if pending %}
+    <ul class="list">
+      {% for r in pending %}
+      <li><a href="{{ url_for('request_detail', rid=r.id) }}">
+        <span class="main">{{ r.patient_name }}<small>{{ r.hospital or 'No hospital listed' }} · {{ r.requested_on }}</small></span>
+        {{ bg(r.blood_group) }}<span class="n">{{ r.units }} u</span>
+        <span class="tag {{ r.urgency | lower }}">{{ r.urgency }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No open requests right now. New requests will appear here.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Recent donations</h2><a href="{{ url_for('donors') }}">All donors →</a></div>
+    {% if recent %}
+    <ul class="list">
+      {% for n in recent %}
+      <li><a href="{{ url_for('donor_detail', did=n.donor_id) }}"><span class="main">{{ n.donor_name }}<small>Donated {{ n.donated_on }}</small></span>{{ bg(n.blood_group) }}</a></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No donations recorded yet. Add a donor to get started.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import bg, csrf_field with context %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Inventory</h1><p class="sub">Donations add units. Fulfilled requests remove them. Admins can correct counts after a physical stock check.</p></header>
+<div class="table-wrap"><table>
+  <thead><tr><th>Group</th><th>Units in stock</th><th>Registered donors</th>{% if user.role == 'admin' %}<th>Correct count</th>{% endif %}</tr></thead>
+  <tbody>{% for g in BLOOD_GROUPS %}
+    <tr><td>{{ bg(g) }}</td><td>{{ stock.get(g, 0) }}{% if stock.get(g, 0) < 5 %} <span class="tag urgent">Low</span>{% endif %}</td><td>{{ donor_counts.get(g, 0) }}</td>
+    {% if user.role == 'admin' %}<td><form method="post" action="{{ url_for('inventory_set', group=g) }}" class="inline-form">{{ csrf_field() }}<input type="number" name="units" min="0" value="{{ stock.get(g, 0) }}" aria-label="Units of {{ g }}" class="narrow-in"><button class="btn ghost">Save</button></form></td>{% endif %}</tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

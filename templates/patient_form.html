@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf_field with context %}
+{% block title %}{{ 'Add patient' if mode == 'new' else 'Edit patient' }}{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'Add patient' if mode == 'new' else 'Edit ' ~ p.name }}</h1></header>
+<form method="post" class="card form">
+  {{ csrf_field() }}
+  <div class="grid2">
+    {{ field('name', 'Full name', p.name, errors) }}
+    {{ field('dob', 'Date of birth', p.dob, errors, 'date') }}
+    {{ select('gender', 'Gender', GENDERS, p.gender, errors) }}
+    {{ select('blood_group', 'Blood group', BLOOD_GROUPS, p.blood_group, errors) }}
+    {{ field('phone', 'Phone', p.phone, errors, 'tel') }}
+    {{ field('email', 'Email', p.email, errors, 'email', False) }}
+    {{ field('city', 'City', p.city, errors) }}
+    {{ field('hospital', 'Hospital', p.hospital, errors, 'text', False) }}
+    {{ field('diagnosis', 'Diagnosis', p.diagnosis, errors, 'text', False) }}
+  </div>
+  <div class="actions"><button class="btn">{{ 'Add patient' if mode == 'new' else 'Save changes' }}</button><a href="{{ url_for('patients') }}">Cancel</a></div>
+</form>
+{% endblock %}

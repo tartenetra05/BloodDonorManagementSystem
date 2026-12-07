@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf_field with context %}
+{% block title %}{{ 'Add donor' if mode == 'new' else 'Edit donor' }}{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'Add donor' if mode == 'new' else 'Edit ' ~ d.name }}</h1></header>
+<form method="post" class="card form">
+  {{ csrf_field() }}
+  <div class="grid2">
+    {{ field('name', 'Full name', d.name, errors) }}
+    {{ field('dob', 'Date of birth', d.dob, errors, 'date') }}
+    {{ select('gender', 'Gender', GENDERS, d.gender, errors) }}
+    {{ select('blood_group', 'Blood group', BLOOD_GROUPS, d.blood_group, errors) }}
+    {{ field('phone', 'Phone', d.phone, errors, 'tel') }}
+    {{ field('email', 'Email', d.email, errors, 'email', False) }}
+    {{ field('city', 'City', d.city, errors) }}
+    {{ field('last_donation', 'Last donation', d.last_donation, errors, 'date', False, 'Only for donations made before joining. New ones are recorded from the donor page.') }}
+  </div>
+  <div class="field"><label for="notes">Notes <span class="opt">(optional)</span></label><textarea id="notes" name="notes" rows="3">{{ d.notes or '' }}</textarea></div>
+  <div class="actions"><button class="btn">{{ 'Add donor' if mode == 'new' else 'Save changes' }}</button><a href="{{ url_for('donors') }}">Cancel</a></div>
+</form>
+{% endblock %}

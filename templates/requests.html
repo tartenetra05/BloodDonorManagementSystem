@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import bg with context %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Blood requests</h1></header>
+<nav class="tabs" aria-label="Request status">
+  {% for s in ['pending', 'fulfilled', 'rejected', 'cancelled', 'all'] %}<a href="{{ url_for('requests_list', status=s) }}" class="{{ 'on' if s == status }}">{{ s | capitalize }}</a>{% endfor %}
+</nav>
+{% if rows %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Patient</th><th>Group</th><th>Units</th><th>Urgency</th><th>Requested</th><th>Status</th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr><td><a href="{{ url_for('request_detail', rid=r.id) }}">{{ r.patient_name }}</a><br><small>{{ r.hospital or '' }}</small></td>
+        <td>{{ bg(r.blood_group) }}</td><td>{{ r.units }}</td><td><span class="tag {{ r.urgency | lower }}">{{ r.urgency }}</span></td>
+        <td>{{ r.requested_on }}</td><td><span class="tag {{ r.status }}">{{ r.status }}</span></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p class="empty">Nothing here. Create a request from a patient's page.</p>{% endif %}
+{% endblock %}

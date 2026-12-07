@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf_field with context %}
+{% block title %}Sign in{% endblock %}
+{% block auth %}
+<form method="post" class="card auth-card">
+  <h1><span class="brand-mark" aria-hidden="true">♥</span>Staff sign in</h1>
+  <p class="hint">Blood-bank team access.</p>
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+  {{ csrf_field() }}
+  <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required autofocus></div>
+  <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+  <button class="btn">Sign in</button>
+  <div class="portal-links">
+    <span>Already have a portal account?</span>
+    <a href="{{ url_for('portal_login', role='donor') }}">Donor login</a>
+    <a href="{{ url_for('portal_login', role='patient') }}">Patient login</a>
+  </div>
+  <div class="portal-links">
+    <span>New to the blood bank?</span>
+    <a href="{{ url_for('portal_register', role='donor') }}">Sign up as a donor</a>
+    <a href="{{ url_for('portal_register', role='patient') }}">Sign up as a patient</a>
+  </div>
+</form>
+{% endblock %}

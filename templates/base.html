@@ -1,0 +1,110 @@
+{% from '_macros.html' import csrf_field with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Blood bank{% endblock %} · Blood Donor & Patient Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if user %}
+<div class="shell">
+  <aside class="side">
+  <a class="brand" href="{{ url_for('portal_dashboard', role=user.role) if user.role in ('donor', 'patient') else url_for('dashboard') }}">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8S5.7 10 5.7 14.6a6.3 6.3 0 0 0 12.6 0C18.3 10 12 2.8 12 2.8Z" fill="currentColor"/><path d="M9.3 14.7a2.8 2.8 0 0 0 2.8 2.8" stroke="#D94D5C" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+      Blood bank
+    </a>
+    <button class="mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation">☰</button>
+    <div class="nav-wrap">
+      <p class="side-label">{{ 'My portal' if user.role in ('donor', 'patient') else 'Workspace' }}</p>
+    <nav id="primary-navigation">
+      {% set ep = request.endpoint or '' %}
+      {% if user.role in ('donor', 'patient') %}
+        <a href="{{ url_for('portal_dashboard', role=user.role) }}" class="{{ 'on' if ep == 'portal_dashboard' }}"><span class="nav-icon" aria-hidden="true">01</span>My overview</a>
+        {% if user.role == 'donor' %}<a href="{{ url_for('donation_guide') }}" class="{{ 'on' if ep == 'donation_guide' }}"><span class="nav-icon" aria-hidden="true">02</span>Donation guide</a>{% endif %}
+        <a href="{{ url_for('portal_terms') }}" class="{{ 'on' if ep == 'portal_terms' }}"><span class="nav-icon" aria-hidden="true">03</span>Terms & privacy</a>
+      {% else %}
+        <a href="{{ url_for('dashboard') }}" class="{{ 'on' if ep == 'dashboard' }}"><span class="nav-icon" aria-hidden="true">01</span>Dashboard</a>
+        <a href="{{ url_for('donors') }}" class="{{ 'on' if ep.startswith('donor') }}"><span class="nav-icon" aria-hidden="true">02</span>Donors</a>
+        <a href="{{ url_for('patients') }}" class="{{ 'on' if ep.startswith('patient') }}"><span class="nav-icon" aria-hidden="true">03</span>Patients</a>
+        <a href="{{ url_for('requests_list') }}" class="{{ 'on' if ep.startswith('request') }}"><span class="nav-icon" aria-hidden="true">04</span>Requests</a>
+        <a href="{{ url_for('inventory') }}" class="{{ 'on' if ep == 'inventory' }}"><span class="nav-icon" aria-hidden="true">05</span>Inventory</a>
+        {% if user.role == 'admin' %}<a href="{{ url_for('staff') }}" class="{{ 'on' if ep == 'staff' }}"><span class="nav-icon" aria-hidden="true">06</span>Staff</a>{% endif %}
+      {% endif %}
+    </nav>
+    </div>
+    <form method="post" action="{{ url_for('logout') }}" class="who">
+      {{ csrf_field() }}
+      <span class="user-avatar" aria-hidden="true">{{ user.username[0] }}</span>
+      <span class="user-meta"><strong>{{ user.username }}</strong><small>{{ user.role }}</small></span>
+      <button class="link">Sign out</button>
+    </form>
+  </aside>
+{% endif %}
+<main class="{% if not user %}{{ 'auth' if request.endpoint in ('login', 'setup', 'portal_login', 'portal_register') else 'public-page' }}{% endif %}">
+  {% if user %}
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}
+    {% endwith %}
+  {% endif %}
+  {% block auth %}{% endblock %}
+  {% block content %}{% endblock %}
+</main>
+{% if user %}</div>{% endif %}
+{% if user %}
+<script>
+  (() => {
+    const menuButton = document.querySelector('.mobile-menu');
+    const navigation = document.getElementById('primary-navigation');
+    if (menuButton && navigation) {
+      menuButton.addEventListener('click', () => {
+        const expanded = menuButton.getAttribute('aria-expanded') === 'true';
+        menuButton.setAttribute('aria-expanded', String(!expanded));
+        menuButton.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
+        navigation.classList.toggle('open', !expanded);
+      });
+    }
+
+    const clock = document.getElementById('live-clock');
+    if (clock) {
+      const updateClock = () => {
+        clock.textContent = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(new Date());
+      };
+      updateClock();
+      window.setInterval(updateClock, 1000);
+    }
+
+    const stockCards = document.querySelectorAll('[data-stock-group]');
+    if (stockCards.length) {
+      const status = document.getElementById('stock-live-status');
+      const refreshStock = async () => {
+        try {
+          const response = await fetch('{{ url_for("api_stock") }}', { cache: 'no-store', headers: { Accept: 'application/json' } });
+          if (!response.ok) throw new Error(`Stock refresh failed (${response.status})`);
+          const stock = await response.json();
+          let total = 0;
+          stockCards.forEach((card) => {
+            const units = Number(stock[card.dataset.stockGroup] || 0);
+            total += units;
+            card.querySelector('[data-units]').textContent = `${units} unit${units === 1 ? '' : 's'}`;
+            card.querySelector('.fill').style.height = `${Math.min(units * 5, 100)}%`;
+            card.classList.toggle('low', units < 5);
+            card.querySelector('[data-stock-note]').textContent = units < 5 ? 'Needs attention' : 'Available';
+          });
+          const totalElement = document.getElementById('total-units');
+          if (totalElement) totalElement.textContent = total;
+          if (status) status.textContent = `Updated ${new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date())}`;
+        } catch (error) {
+          if (status) status.textContent = 'Live updates paused';
+          console.error(error);
+        }
+      };
+      refreshStock();
+      window.setInterval(refreshStock, 30000);
+    }
+  })();
+</script>
+{% endif %}
+</body>
+</html>

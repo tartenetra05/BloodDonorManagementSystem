@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field, select, csrf_field with context %}
+{% block title %}Create {{ role }} account{% endblock %}
+{% block auth %}
+<form method="post" class="card auth-card portal-form">
+  <h1><span class="brand-mark" aria-hidden="true">♥</span>Create your {{ role }} account</h1>
+  <p class="hint">Use accurate details. Blood group and donation history are self-reported and must be confirmed by blood-bank staff.</p>
+  {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+  {{ csrf_field() }}
+  <h2>Account details</h2>
+  <div class="grid2">
+    <div class="field {% if errors.get('username') %}has-error{% endif %}">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" minlength="3" maxlength="30" value="{{ request.form.get('username', '') }}" required>
+      {% if errors.get('username') %}<p class="err">{{ errors.username }}</p>{% endif %}
+    </div>
+    <div class="field {% if errors.get('password') %}has-error{% endif %}">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required>
+      <p class="hint">At least 10 characters.</p>
+      {% if errors.get('password') %}<p class="err">{{ errors.password }}</p>{% endif %}
+    </div>
+  </div>
+  <h2>{{ 'Donor details' if role == 'donor' else 'Patient details' }}</h2>
+  <div class="grid2">
+    {{ field('name', 'Full legal name', data.name, errors) }}
+    {{ field('dob', 'Date of birth', data.dob, errors, 'date') }}
+    {{ select('gender', 'Gender', GENDERS, data.gender, errors) }}
+    {{ select('blood_group', 'Blood group (if known)', BLOOD_GROUPS, data.blood_group, errors) }}
+    {{ field('phone', 'Phone number', data.phone, errors, 'tel', True, 'Include country code if needed.') }}
+    {{ field('email', 'Email', data.email, errors, 'email', False) }}
+    {{ field('city', 'City', data.city, errors) }}
+    {% if role == 'donor' %}
+      {{ field('last_donation', 'Most recent donation date', data.last_donation, errors, 'date', False, 'Self-reported; staff will verify during screening.') }}
+    {% else %}
+      {{ field('hospital', 'Hospital or care facility', data.hospital, errors, 'text', False) }}
+      {{ field('diagnosis', 'Clinical note for staff', data.diagnosis, errors, 'text', False, 'Optional. Share only information relevant to this request.') }}
+    {% endif %}
+  </div>
+
+  {% if role == 'donor' %}
+  <aside class="notice">
+    <strong>Before you register</strong>
+    <p>This app performs only a preliminary check (age 18–65 and a minimum interval since the last donation). A trained professional must confirm your eligibility and health at the donation site. Do not enter medical history here.</p>
+    <a href="{{ url_for('donation_guide') }}">Read the donation rules and care guide</a>
+  </aside>
+  {% else %}
+  <aside class="notice">
+    <strong>For patient accounts</strong>
+    <p>Requests are sent to blood-bank staff for review and coordination with your care team. This portal is not an emergency service and does not replace medical advice.</p>
+  </aside>
+  {% endif %}
+
+  <div class="consent-box">
+    <label class="consent-label" for="accept_terms">
+      <input id="accept_terms" name="accept_terms" type="checkbox" value="yes" required {{ 'checked' if request.form.get('accept_terms') == 'yes' }}>
+      <span>I have read and agree to the <a href="{{ url_for('portal_terms') }}" target="_blank" rel="noopener">portal terms and privacy notice</a>. I confirm these details are accurate and consent to their use for blood-bank coordination.</span>
+    </label>
+    {% if errors.get('accept_terms') %}<p class="err">{{ errors.accept_terms }}</p>{% endif %}
+    <p class="hint">Consent version {{ terms_version }}. Acceptance time is recorded with your account.</p>
+  </div>
+  <div class="actions">
+    <button class="btn">Create account</button>
+    <a href="{{ url_for('portal_login', role=role) }}">Already registered? Sign in</a>
+  </div>
+</form>
+{% endblock %}

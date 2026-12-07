@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import bg with context %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<header class="page-head row-between"><h1>Patients</h1><a class="btn" href="{{ url_for('patient_new') }}">Add patient</a></header>
+<form class="filters" method="get">
+  <input name="q" value="{{ q }}" placeholder="Search name, phone or hospital" aria-label="Search patients">
+  <select name="group" aria-label="Blood group"><option value="">All groups</option>{% for g in BLOOD_GROUPS %}<option {{ 'selected' if g == group }}>{{ g }}</option>{% endfor %}</select>
+  <button class="btn ghost">Filter</button>
+</form>
+{% if rows %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Group</th><th>Hospital</th><th>City</th><th>Phone</th><th>Open requests</th></tr></thead>
+  <tbody>{% for p in rows %}
+    <tr><td><a href="{{ url_for('patient_detail', pid=p.id) }}">{{ p.name }}</a></td><td>{{ bg(p.blood_group) }}</td><td>{{ p.hospital or '' }}</td><td>{{ p.city }}</td><td>{{ p.phone }}</td><td>{{ p.open_requests }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p class="empty">No patients match. Clear the filters or add a patient.</p>{% endif %}
+{% endblock %}

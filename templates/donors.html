@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import bg with context %}
+{% block title %}Donors{% endblock %}
+{% block content %}
+<header class="page-head row-between"><h1>Donors</h1><a class="btn" href="{{ url_for('donor_new') }}">Add donor</a></header>
+<form class="filters" method="get">
+  <input name="q" value="{{ q }}" placeholder="Search name, phone or city" aria-label="Search donors">
+  <select name="group" aria-label="Blood group"><option value="">All groups</option>{% for g in BLOOD_GROUPS %}<option {{ 'selected' if g == group }}>{{ g }}</option>{% endfor %}</select>
+  <label class="check"><input type="checkbox" name="eligible" value="1" {{ 'checked' if only_ready }}> Can donate today</label>
+  <button class="btn ghost">Filter</button>
+</form>
+{% if rows %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Group</th><th>City</th><th>Phone</th><th>Last donation</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for d in rows %}
+    <tr><td><a href="{{ url_for('donor_detail', did=d.id) }}">{{ d.name }}</a></td><td>{{ bg(d.blood_group) }}</td><td>{{ d.city }}</td>
+        <td>{{ d.phone }}</td><td>{{ d.last_donation or 'Never' }}</td>
+        <td><span class="tag {{ 'ok' if d.ok else 'wait' }}">{{ 'Can donate' if d.ok else 'Not yet' }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">No donors match. Clear the filters or add a donor.</p>{% endif %}
+{% endblock %}

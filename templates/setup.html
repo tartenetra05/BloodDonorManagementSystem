@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf_field with context %}
+{% block title %}Create admin{% endblock %}
+{% block auth %}
+<form method="post" class="card auth-card">
+  <h1><span class="drop" aria-hidden="true"></span>Create the admin account</h1>
+  <p class="hint">No accounts exist yet. This first account can add staff and adjust stock.</p>
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+  {{ csrf_field() }}
+  <div class="field"><label for="username">Username</label><input id="username" name="username" required autofocus></div>
+  <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" required><p class="hint">At least 8 characters.</p></div>
+  <button class="btn">Create admin</button>
+</form>
+{% endblock %}

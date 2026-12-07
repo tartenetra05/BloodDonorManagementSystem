@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import bg, csrf_field with context %}
+{% block title %}{{ role|capitalize }} portal{% endblock %}
+{% block content %}
+<header class="page-head row-between">
+  <div>
+    <span class="hero-kicker portal-kicker">{{ role|capitalize }} account</span>
+    <h1>Welcome, {{ profile.name }}</h1>
+    <p class="sub">{{ profile.city }} · {{ bg(profile.blood_group) }}</p>
+  </div>
+  {% if role == 'donor' %}
+    <a class="btn ghost" href="{{ url_for('donation_guide') }}">Donation rules & care</a>
+  {% endif %}
+</header>
+
+{% if role == 'donor' %}
+<section class="portal-summary">
+  <article class="card">
+    <span class="eyebrow">Preliminary eligibility</span>
+    <h2><span class="tag {{ 'ok' if profile.eligibility[0] else 'wait' }}">{{ profile.eligibility[1] }}</span></h2>
+    <p class="hint">This is an estimate based on your profile and reported donation date. Final eligibility is determined by trained staff at screening.</p>
+  </article>
+  <article class="card">
+    <span class="eyebrow">Your details</span>
+    <dl class="portal-details">
+      <dt>Age</dt><dd>{{ age_of(profile.dob) }} years</dd>
+      <dt>Phone</dt><dd>{{ profile.phone }}</dd>
+      <dt>Email</dt><dd>{{ profile.email or 'Not provided' }}</dd>
+      <dt>Last donation</dt><dd>{{ profile.last_donation or 'Not recorded' }}</dd>
+    </dl>
+  </article>
+</section>
+<section class="card">
+  <div class="panel-head"><h2>Your donation history</h2><a href="{{ url_for('donation_guide') }}">Care guide →</a></div>
+  {% if history %}
+  <ul class="list">
+    {% for item in history %}
+    <li><span class="main">Donation recorded<small>{{ item.donated_on }}</small></span><span class="n">{{ item.units }} unit{{ '' if item.units == 1 else 's' }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">No donations are linked to your account yet. Staff record donations after they happen.</p>{% endif %}
+</section>
+{% else %}
+<div class="dashboard-columns portal-layout">
+  <section class="card">
+    <h2>Send a blood request</h2>
+    <p class="hint">Requests are reviewed by blood-bank staff and coordinated with your treating team. Blood group and quantity may be confirmed before fulfillment.</p>
+    <form method="post" action="{{ url_for('portal_patient_request') }}">
+      {{ csrf_field() }}
+      <div class="grid2">
+        <div class="field"><label for="blood_group">Requested blood group</label><select id="blood_group" name="blood_group">{% for group in BLOOD_GROUPS %}<option value="{{ group }}" {{ 'selected' if group == profile.blood_group }}>{{ group }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="units">Units requested</label><input id="units" name="units" type="number" min="1" max="20" value="1" required></div>
+      </div>
+      <div class="field"><label for="note">Note for staff <span class="opt">(optional)</span></label><textarea id="note" name="note" rows="3" maxlength="500" placeholder="For example, the name of your treating facility or the best time to call. Avoid detailed medical history."></textarea></div>
+      <button class="btn">Send for review</button>
+    </form>
+    <aside class="notice notice-warm"><strong>Need blood urgently?</strong><p>Contact your treating clinician and the hospital blood bank directly. This portal is not monitored as an emergency service.</p></aside>
+  </section>
+  <section class="card">
+    <h2>Your requests</h2>
+    {% if requests %}
+    <ul class="list">
+      {% for item in requests %}
+      <li><span class="main">{{ item.requested_on }} · {{ item.units }} unit{{ '' if item.units == 1 else 's' }}<small>{{ item.blood_group }} blood · {{ item.urgency }}</small></span><span class="tag {{ item.status }}">{{ item.status|capitalize }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No requests yet. You can send one for staff review.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import bg, csrf_field with context %}
+{% block title %}Request #{{ r.id }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>{{ r.units }} unit{{ '' if r.units == 1 else 's' }} of {{ bg(r.blood_group) }} for <a href="{{ url_for('patient_detail', pid=r.patient_id) }}">{{ r.patient_name }}</a></h1>
+  <p class="sub"><span class="tag {{ r.status }}">{{ r.status }}</span> <span class="tag {{ r.urgency | lower }}">{{ r.urgency }}</span> · requested {{ r.requested_on }}{% if r.closed_on %} · closed {{ r.closed_on }}{% endif %}{% if r.hospital %} · {{ r.hospital }}{% endif %}</p>
+  {% if r.note %}<p>{{ r.note }}</p>{% endif %}
+</header>
+
+{% if r.status == 'pending' %}
+<section class="card">
+  <h2>Compatible stock</h2>
+  <p class="stock-line">{% for g, u in usable %}<span class="chip">{{ g }} <b>{{ u }}</b></span>{% endfor %}</p>
+  {% if available >= r.units %}
+    <p>{{ available }} compatible units in stock. Exact matches are used first.</p>
+    <div class="actions">
+      <form method="post" action="{{ url_for('request_fulfill', rid=r.id) }}">{{ csrf_field() }}<button class="btn">Fulfil request</button></form>
+      <form method="post" action="{{ url_for('request_close', rid=r.id) }}">{{ csrf_field() }}<input type="hidden" name="outcome" value="rejected"><button class="btn ghost">Reject</button></form>
+      <form method="post" action="{{ url_for('request_close', rid=r.id) }}">{{ csrf_field() }}<input type="hidden" name="outcome" value="cancelled"><button class="btn ghost">Cancel</button></form>
+    </div>
+  {% else %}
+    <p class="err">Only {{ available }} compatible unit{{ '' if available == 1 else 's' }} in stock, {{ r.units - available }} short.</p>
+    <div class="actions">
+      <form method="post" action="{{ url_for('request_close', rid=r.id) }}">{{ csrf_field() }}<input type="hidden" name="outcome" value="rejected"><button class="btn ghost">Reject</button></form>
+      <form method="post" action="{{ url_for('request_close', rid=r.id) }}">{{ csrf_field() }}<input type="hidden" name="outcome" value="cancelled"><button class="btn ghost">Cancel</button></form>
+    </div>
+  {% endif %}
+</section>
+{% if candidates %}
+<section class="card">
+  <h2>Donors to call</h2>
+  <p class="hint">Eligible today with a compatible group. Exact matches and donors in {{ r.patient_city }} come first.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Group</th><th>City</th><th>Phone</th></tr></thead>
+    <tbody>{% for d in candidates %}<tr><td><a href="{{ url_for('donor_detail', did=d.id) }}">{{ d.name }}</a></td><td>{{ bg(d.blood_group) }}</td><td>{{ d.city }}</td><td><a href="tel:{{ d.phone }}">{{ d.phone }}</a></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% elif allocations %}
+<section class="card"><h2>Blood issued</h2>
+  <p class="stock-line">{% for a in allocations %}<span class="chip">{{ a.blood_group }} <b>{{ a.units }}</b></span>{% endfor %}</p></section>
+{% endif %}
+{% endblock %}

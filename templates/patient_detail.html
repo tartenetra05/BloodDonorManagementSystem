@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import bg, csrf_field with context %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<header class="page-head row-between">
+  <div><h1>{{ p.name }} {{ bg(p.blood_group) }}</h1><p class="sub">{{ age_of(p.dob) }} years · {{ p.gender }} · {{ p.city }}{% if p.hospital %} · {{ p.hospital }}{% endif %}</p></div>
+  <div class="actions"><a class="btn ghost" href="{{ url_for('patient_edit', pid=p.id) }}">Edit</a>
+    {% if user.role == 'admin' %}
+    <form method="post" action="{{ url_for('patient_delete', pid=p.id) }}" onsubmit="return confirm('Delete this patient and all their requests?')">{{ csrf_field() }}<button class="btn danger">Delete</button></form>
+    {% endif %}</div>
+</header>
+<div class="cols">
+  <section class="card">
+    <h2>Request blood</h2>
+    <form method="post" action="{{ url_for('request_new', pid=p.id) }}" class="form">
+      {{ csrf_field() }}
+      <div class="grid2">
+        <div class="field"><label for="blood_group">Blood group</label><select id="blood_group" name="blood_group">{% for g in BLOOD_GROUPS %}<option {{ 'selected' if g == p.blood_group }}>{{ g }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="units">Units</label><input id="units" name="units" type="number" min="1" max="20" value="1" required></div>
+        <div class="field"><label for="urgency">Urgency</label><select id="urgency" name="urgency">{% for u in URGENCIES %}<option>{{ u }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="note">Note <span class="opt">(optional)</span></label><input id="note" name="note"></div>
+      </div>
+      <button class="btn">Create request</button>
+    </form>
+    {% if p.diagnosis %}<h2>Diagnosis</h2><p>{{ p.diagnosis }}</p>{% endif %}
+    <h2>Contact</h2><p><a href="tel:{{ p.phone }}">{{ p.phone }}</a>{% if p.email %}<br><a href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}</p>
+  </section>
+  <section class="card">
+    <h2>Requests</h2>
+    {% if reqs %}<ul class="list">{% for r in reqs %}
+      <li><a href="{{ url_for('request_detail', rid=r.id) }}"><span class="main">{{ r.requested_on }}<small>{{ r.urgency }}</small></span>{{ bg(r.blood_group) }}<span class="n">{{ r.units }} u</span><span class="tag {{ r.status }}">{{ r.status }}</span></a></li>
+    {% endfor %}</ul>
+    {% else %}<p class="empty">No requests yet. Use the form to create the first one.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}
